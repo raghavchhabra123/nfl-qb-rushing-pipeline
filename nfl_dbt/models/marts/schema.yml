@@ -1,0 +1,113 @@
+version: 2
+
+models:
+  - name: dim_players
+    description: "One row per player (gsis_id) with the name and position from their latest roster season."
+    columns:
+      - name: player_id
+        description: "Primary key: NFL GSIS player ID."
+        data_tests: [unique, not_null]
+      - name: player_name
+        description: "Display label only. Never used to join or group."
+
+  - name: dim_seasons
+    description: "One row per regular season with game counts for per-game rates."
+    columns:
+      - name: season
+        description: "Primary key."
+        data_tests: [unique, not_null]
+      - name: team_games
+        description: "Games x 2 (each game counts once per team)."
+        data_tests: [not_null]
+
+  - name: fct_rushes
+    description: "One row per regular season rush play, labeled as qb_scramble, qb_designed or non_qb using the rusher's roster position that season."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [game_id, play_id]
+    columns:
+      - name: season
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_seasons')
+                field: season
+      - name: run_type
+        description: "qb_scramble (QB ran on a called pass), qb_designed (called QB run) or non_qb."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['qb_scramble', 'qb_designed', 'non_qb']
+      - name: distance_bucket
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['1-2', '3-6', '7-10', '11+']
+      - name: rusher_id
+        description: "GSIS ID of the ball carrier."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_players')
+                field: player_id
+              config:
+                where: "rusher_position is not null"
+
+  - name: fct_qb_rushing_season
+    description: "One row per QB per season per run type with volume and efficiency."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [player_id, season, run_type]
+    columns:
+      - name: player_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_players')
+                field: player_id
+      - name: run_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['qb_scramble', 'qb_designed']
+      - name: rushes
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+      - name: epa_per_rush
+        description: "Average EPA over rushes that have an EPA value."
+
+  - name: fct_league_rushing_season
+    description: "League rushing by season and run type, including each type's share of all rushing yards."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, run_type]
+    columns:
+      - name: share_of_rushing_yards
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+
+  - name: fct_qb_run_situations
+    description: "QB designed runs and scrambles counted by season, team, down and distance (feeds the heat map)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, offense_team, down, distance_bucket]
+    columns:
+      - name: down
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false

@@ -1,0 +1,17 @@
+services:
+  scheduler:
+    volumes:
+      - ../nfl_dbt:/usr/local/airflow/include/nfl_dbt
+      - ../ingest:/usr/local/airflow/include/ingest
+  dag-processor:
+    volumes:
+      - ../nfl_dbt:/usr/local/airflow/include/nfl_dbt
+      - ../ingest:/usr/local/airflow/include/ingest
+  triggerer:
+    volumes:
+      - ../nfl_dbt:/usr/local/airflow/include/nfl_dbt
+      - ../ingest:/usr/local/airflow/include/ingest
+  api-server:
+    volumes:
+      - ../nfl_dbt:/usr/local/airflow/include/nfl_dbt
+      - ../ingest:/usr/local/airflow/include/ingest

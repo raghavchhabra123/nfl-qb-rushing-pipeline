@@ -1,0 +1,4 @@
+dbt-snowflake
+apache-airflow-providers-snowflake
+snowflake-connector-python[pandas]
+certifi

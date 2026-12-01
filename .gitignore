@@ -1,0 +1,29 @@
+# secrets
+.env
+*.p8
+*.pem
+profiles.yml
+!airflow/include/dbt_profiles/profiles.yml
+airflow/include/rsa_key.p8
+.streamlit/secrets.toml
+
+# python / tools
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# dbt
+nfl_dbt/target/
+nfl_dbt/dbt_packages/
+nfl_dbt/logs/
+logs/
+
+# airflow
+airflow/.astro/
+airflow/include/nfl_dbt/target/
+airflow/include/nfl_dbt/dbt_packages/
+airflow/include/nfl_dbt/logs/
+
+# dbt anonymous user id
+.user.yml

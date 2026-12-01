@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: nflverse
+    description: "Raw nflverse release files loaded unchanged by ingest/load_nflverse.py (one load per season, idempotent)."
+    database: NFL_DB
+    schema: RAW
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 8, period: day}
+    tables:
+      - name: play_by_play
+        description: "Every play from nflverse play by play (all play types and season types), 2012 to present, with the columns this project uses."
+        columns:
+          - name: game_id
+            data_tests: [not_null]
+          - name: play_id
+            data_tests: [not_null]
+      - name: rosters
+        description: "nflverse season rosters: one row per player per season with gsis_id and position."
+        columns:
+          - name: gsis_id
+            description: "NFL GSIS player ID, the same ID as rusher_player_id in the play by play."

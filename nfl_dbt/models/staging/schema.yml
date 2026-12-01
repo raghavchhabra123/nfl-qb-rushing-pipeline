@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: stg_play_by_play
+    description: "Regular season rush plays (kneel-downs and two-point tries removed), renamed and typed."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [game_id, play_id]
+    columns:
+      - name: game_id
+        data_tests: [not_null]
+      - name: season
+        data_tests: [not_null]
+      - name: is_scramble
+        description: "TRUE when nflverse flags the play as a QB scramble (a called pass play where the QB ran)."
+      - name: epa
+        description: "Expected points added. NULL means nflverse has no value for the play; it is not treated as 0."
+
+  - name: stg_rosters
+    description: "One row per player per season with the roster position."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [season, player_id]
+    columns:
+      - name: player_id
+        data_tests: [not_null]
+      - name: position
+        description: "Roster position for that season (QB, RB, WR, ...)."

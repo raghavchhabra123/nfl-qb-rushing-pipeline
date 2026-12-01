@@ -1,0 +1,17 @@
+name: 'nfl_dbt'
+version: '1.0.0'
+config-version: 2
+profile: 'nfl_dbt'
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  nfl_dbt:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
